@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-container {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #222;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #ff9800;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 20px;
+      padding: 0;
+    }
+
+    li {
+      background: #f9f9f9;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .delete {
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .delete:hover {
+      color: darkred;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>My To-Do List</h1>
+    <div class="input-container">
+      <input type="text" id="taskInput" placeholder="Enter a new task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+
+    // Load tasks from localStorage on page load
+    window.onload = function() {
+      let storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      storedTasks.forEach(task => addTaskToDOM(task));
+    };
+
+    // Add new task
+    function addTask() {
+      const task = taskInput.value.trim();
+      if (task === "") return;
+
+      addTaskToDOM(task);
+
+      // Save to localStorage
+      let storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      storedTasks.push(task);
+      localStorage.setItem("tasks", JSON.stringify(storedTasks));
+
+      taskInput.value = "";
+    }
+
+    // Add task to the list in DOM
+    function addTaskToDOM(task) {
+      const li = document.createElement("li");
+      li.textContent = task;
+
+      const delBtn = document.createElement("span");
+      delBtn.textContent = "✖";
+      delBtn.classList.add("delete");
+      delBtn.onclick = function() {
+        li.remove();
+        removeTaskFromStorage(task);
+      };
+
+      li.appendChild(delBtn);
+      taskList.appendChild(li);
+    }
+
+    // Remove from localStorage
+    function removeTaskFromStorage(task) {
+      let storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      storedTasks = storedTasks.filter(t => t !== task);
+      localStorage.setItem("tasks", JSON.stringify(storedTasks));
+    }
+  </script>
+</body>
+</html>

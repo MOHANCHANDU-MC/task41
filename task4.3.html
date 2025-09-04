@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Product Page</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #fff;
+      font-size: 2.5rem;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    select, input {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+
+    input[type="text"] {
+      width: 200px;
+    }
+
+    /* Products grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      padding: 10px;
+    }
+
+    .product-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    .product-card h3 {
+      margin: 10px 0;
+      font-size: 1.2rem;
+      color: #6a11cb;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #2575fc;
+      font-size: 1.1rem;
+      margin: 5px 0;
+    }
+
+    .rating {
+      color: #f39c12;
+      font-size: 1rem;
+      margin: 5px 0;
+    }
+
+    .category {
+      font-size: 0.9rem;
+      color: #555;
+      background: #eee;
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .filters {
+        flex-direction: column;
+        align-items: center;
+      }
+      input[type="text"] {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌟 Advanced Product Page 🌟</h1>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="Search products...">
+
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+      <option value="books">Books</option>
+    </select>
+
+    <select id="priceFilter">
+      <option value="all">All Prices</option>
+      <option value="0-50">Under $50</option>
+      <option value="50-100">$50 - $100</option>
+      <option value="100-200">$100 - $200</option>
+      <option value="200+">Above $200</option>
+    </select>
+
+    <select id="sortBy">
+      <option value="default">Sort by</option>
+      <option value="ratingHigh">Rating: High to Low</option>
+      <option value="ratingLow">Rating: Low to High</option>
+    </select>
+  </div>
+
+  <!-- Products -->
+  <div class="product-grid" id="productGrid"></div>
+
+  <script>
+    const products = [
+      { name: "Smartphone", category: "electronics", price: 199, rating: 4.5 },
+      { name: "Laptop", category: "electronics", price: 799, rating: 4.8 },
+      { name: "T-Shirt", category: "fashion", price: 25, rating: 4.2 },
+      { name: "Jeans", category: "fashion", price: 60, rating: 4.0 },
+      { name: "Novel", category: "books", price: 15, rating: 4.7 },
+      { name: "Textbook", category: "books", price: 120, rating: 4.3 },
+      { name: "Headphones", category: "electronics", price: 45, rating: 4.6 },
+      { name: "Sneakers", category: "fashion", price: 95, rating: 4.4 }
+    ];
+
+    const categoryFilter = document.getElementById("categoryFilter");
+    const priceFilter = document.getElementById("priceFilter");
+    const sortBy = document.getElementById("sortBy");
+    const searchInput = document.getElementById("searchInput");
+    const productGrid = document.getElementById("productGrid");
+
+    function displayProducts(list) {
+      productGrid.innerHTML = "";
+      if (list.length === 0) {
+        productGrid.innerHTML = "<p style='color:white; grid-column:1/-1; text-align:center;'>No products found 🚫</p>";
+        return;
+      }
+      list.forEach(p => {
+        const card = document.createElement("div");
+        card.classList.add("product-card");
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <p class="price">$${p.price}</p>
+          <p class="rating">⭐ ${p.rating}</p>
+          <p class="category">${p.category}</p>
+        `;
+        productGrid.appendChild(card);
+      });
+    }
+
+    function filterProducts() {
+      let filtered = [...products];
+
+      // Search filter
+      const searchValue = searchInput.value.toLowerCase();
+      filtered = filtered.filter(p => p.name.toLowerCase().includes(searchValue));
+
+      // Category filter
+      const catValue = categoryFilter.value;
+      if (catValue !== "all") {
+        filtered = filtered.filter(p => p.category === catValue);
+      }
+
+      // Price filter
+      const priceValue = priceFilter.value;
+      if (priceValue !== "all") {
+        if (priceValue === "0-50") filtered = filtered.filter(p => p.price < 50);
+        if (priceValue === "50-100") filtered = filtered.filter(p => p.price >= 50 && p.price <= 100);
+        if (priceValue === "100-200") filtered = filtered.filter(p => p.price >= 100 && p.price <= 200);
+        if (priceValue === "200+") filtered = filtered.filter(p => p.price > 200);
+      }
+
+      // Sorting
+      const sortValue = sortBy.value;
+      if (sortValue === "ratingHigh") {
+        filtered.sort((a, b) => b.rating - a.rating);
+      } else if (sortValue === "ratingLow") {
+        filtered.sort((a, b) => a.rating - b.rating);
+      }
+
+      displayProducts(filtered);
+    }
+
+    // Event listeners
+    categoryFilter.addEventListener("change", filterProducts);
+    priceFilter.addEventListener("change", filterProducts);
+    sortBy.addEventListener("change", filterProducts);
+    searchInput.addEventListener("input", filterProducts);
+
+    // Initial display
+    displayProducts(products);
+  </script>
+</body>
+</html>
